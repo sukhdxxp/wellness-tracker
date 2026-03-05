@@ -46,3 +46,18 @@ export function getLastNDays(n: number): string[] {
 export function getDayAbbrev(date: Date): string {
   return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][date.getDay()];
 }
+
+// Time-of-day greeting — warm, not clinical
+export function getGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 5) return 'Still up? Be gentle with yourself';
+  if (hour < 12) return 'Good morning';
+  if (hour < 17) return 'Good afternoon';
+  if (hour < 21) return 'Good evening';
+  return 'Winding down';
+}
+
+// Pick a random item from an array — used for varied micro-copy
+export function pickRandom<T>(arr: T[]): T {
+  return arr[Math.floor(Math.random() * arr.length)];
+}

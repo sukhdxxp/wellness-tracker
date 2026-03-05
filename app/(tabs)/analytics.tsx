@@ -1,12 +1,14 @@
-import React, { useState, useEffect } from 'react';
-import { ScrollView, View, StyleSheet, ActivityIndicator } from 'react-native';
+import React, { useState, useCallback } from 'react';
+import { ScrollView, View, Text, StyleSheet, ActivityIndicator } from 'react-native';
+import { useFocusEffect } from 'expo-router';
 import { PillTabs } from '@/components/ui/PillTabs';
 import { WeekView } from '@/components/analytics/WeekView';
 import { AuDHDView } from '@/components/analytics/AuDHDView';
 import { CalendarView } from '@/components/analytics/CalendarView';
 import { BodyView } from '@/components/analytics/BodyView';
+import { TabErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { useConfig } from '@/hooks/useConfig';
-import { colors } from '@/config/theme';
+import { colors, fonts } from '@/config/theme';
 import { StorageData } from '@/types';
 import * as storage from '@/lib/storage';
 
@@ -17,26 +19,20 @@ const TABS = [
   { key: 'body', label: 'Body' },
 ];
 
-export default function AnalyticsScreen() {
+function AnalyticsScreenContent() {
   const [view, setView] = useState('week');
   const [data, setData] = useState<StorageData | null>(null);
   const { config } = useConfig();
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     storage.loadAll().then(setData);
-  }, []);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      storage.loadAll().then(setData);
-    }, 5000);
-    return () => clearInterval(interval);
-  }, []);
+  }, []));
 
   if (!data) {
     return (
       <View style={styles.loading}>
         <ActivityIndicator size="large" color={colors.teal} />
+        <Text style={styles.loadingText}>Crunching your numbers...</Text>
       </View>
     );
   }
@@ -53,8 +49,17 @@ export default function AnalyticsScreen() {
   );
 }
 
+export default function AnalyticsScreen() {
+  return (
+    <TabErrorBoundary fallbackTitle="Could not load analytics">
+      <AnalyticsScreenContent />
+    </TabErrorBoundary>
+  );
+}
+
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.cream },
-  content: { paddingBottom: 40 },
-  loading: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.cream },
+  content: { paddingBottom: 80 },
+  loading: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.cream, gap: 12 },
+  loadingText: { fontFamily: fonts.body, fontSize: 14, color: colors.textLight },
 });

@@ -2,7 +2,8 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Card } from '@/components/ui/Card';
 import { ProgressBar } from '@/components/ui/ProgressBar';
-import { colors } from '@/config/theme';
+import { Trophy } from 'lucide-react-native';
+import { colors, fonts } from '@/config/theme';
 
 interface Props {
   startWeight: number;
@@ -10,7 +11,7 @@ interface Props {
   currentWeight?: number;
 }
 
-export function ProgressToGoal({ startWeight, targetWeight, currentWeight }: Props) {
+export const ProgressToGoal = React.memo(function ProgressToGoal({ startWeight, targetWeight, currentWeight }: Props) {
   const weight = currentWeight ?? startWeight;
   const totalToLose = startWeight - targetWeight;
   const lost = startWeight - weight;
@@ -23,7 +24,14 @@ export function ProgressToGoal({ startWeight, targetWeight, currentWeight }: Pro
       <ProgressBar progress={progress} color={colors.teal} height={10} />
       <View style={styles.row}>
         <Text style={styles.label}>{weight.toFixed(1)} kg current</Text>
-        <Text style={styles.label}>{remaining > 0 ? `${remaining.toFixed(1)} kg to go` : 'Goal reached!'}</Text>
+        {remaining > 0 ? (
+          <Text style={styles.label}>{remaining.toFixed(1)} kg to go</Text>
+        ) : (
+          <View style={styles.goalReachedRow}>
+            <Trophy size={14} color={colors.teal} strokeWidth={2} />
+            <Text style={styles.goalReachedText}>Goal reached</Text>
+          </View>
+        )}
       </View>
       <View style={styles.row}>
         <Text style={styles.small}>Start: {startWeight} kg</Text>
@@ -31,14 +39,15 @@ export function ProgressToGoal({ startWeight, targetWeight, currentWeight }: Pro
       </View>
     </Card>
   );
-}
+});
 
 const styles = StyleSheet.create({
   title: {
-    fontFamily: 'DMSans_700Bold',
-    fontSize: 12,
+    fontFamily: fonts.heading,
+    fontSize: 17,
     color: colors.text,
     marginBottom: 10,
+    letterSpacing: -0.3,
   },
   row: {
     flexDirection: 'row',
@@ -46,13 +55,23 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   label: {
-    fontFamily: 'DMSans_500Medium',
-    fontSize: 12,
+    fontFamily: fonts.bodyMedium,
+    fontSize: 14,
     color: colors.text,
   },
   small: {
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 10,
+    fontFamily: fonts.body,
+    fontSize: 12,
     color: colors.textLight,
+  },
+  goalReachedRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  goalReachedText: {
+    fontFamily: fonts.bodyBold,
+    fontSize: 14,
+    color: colors.teal,
   },
 });

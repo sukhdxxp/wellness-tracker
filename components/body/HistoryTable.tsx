@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Card } from '@/components/ui/Card';
-import { colors } from '@/config/theme';
+import { colors, fonts } from '@/config/theme';
 import { MeasurementEntry } from '@/types';
 import { keyToDate, formatShortDate } from '@/lib/dateUtils';
 
@@ -15,7 +15,10 @@ export function HistoryTable({ entries }: Props) {
   if (recent.length === 0) {
     return (
       <Card>
-        <Text style={styles.empty}>No measurements yet. Start tracking!</Text>
+        <Text style={styles.emptyTitle}>Your first entry is waiting</Text>
+        <Text style={styles.empty}>
+          Log a measurement above and it will appear here. Even one data point is a starting line.
+        </Text>
       </Card>
     );
   }
@@ -45,10 +48,10 @@ export function HistoryTable({ entries }: Props) {
 
 const styles = StyleSheet.create({
   title: {
-    fontFamily: 'DMSans_700Bold',
-    fontSize: 12,
+    fontFamily: fonts.bodyBold,
+    fontSize: 15,
     color: colors.text,
-    marginBottom: 8,
+    marginBottom: 10,
   },
   headerRow: {
     flexDirection: 'row',
@@ -64,22 +67,30 @@ const styles = StyleSheet.create({
   },
   cell: {
     flex: 1,
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 11,
+    fontFamily: fonts.body,
+    fontSize: 13,
     color: colors.text,
     textAlign: 'center',
   },
   headerCell: {
-    fontFamily: 'DMSans_700Bold',
-    fontSize: 10,
+    fontFamily: fonts.bodyBold,
+    fontSize: 12,
     color: colors.textMid,
-    textTransform: 'uppercase',
+  },
+  emptyTitle: {
+    fontFamily: fonts.heading,
+    fontSize: 16,
+    color: colors.teal,
+    textAlign: 'center',
+    marginBottom: 6,
+    letterSpacing: -0.3,
   },
   empty: {
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 12,
+    fontFamily: fonts.body,
+    fontSize: 14,
     color: colors.textLight,
     textAlign: 'center',
-    paddingVertical: 20,
+    paddingBottom: 12,
+    lineHeight: 20,
   },
 });

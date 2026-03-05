@@ -1,31 +1,21 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Image } from 'react-native';
 import { Card } from '@/components/ui/Card';
 import { colors, fonts, spacing } from '@/config/theme';
 import { useAuthContext } from '@/components/AuthProvider';
 import { useToast } from '@/components/ui/ToastProvider';
 
 export function LoginCard() {
-  const [email, setEmail] = useState('');
-  const [sending, setSending] = useState(false);
-  const [sent, setSent] = useState(false);
-  const { sendMagicLink } = useAuthContext();
+  const [signing, setSigning] = useState(false);
+  const { signInWithGoogle } = useAuthContext();
   const { showToast } = useToast();
 
-  const handleSend = async () => {
-    const trimmed = email.trim();
-    if (!trimmed || !trimmed.includes('@')) {
-      showToast('Enter a valid email');
-      return;
-    }
-    setSending(true);
-    const { error } = await sendMagicLink(trimmed);
-    setSending(false);
+  const handleGoogleSignIn = async () => {
+    setSigning(true);
+    const { error } = await signInWithGoogle();
+    setSigning(false);
     if (error) {
-      showToast('Failed to send link');
-    } else {
-      setSent(true);
-      showToast('Magic link sent!');
+      showToast('Sign in failed. Try again.');
     }
   };
 
@@ -33,42 +23,30 @@ export function LoginCard() {
     <Card>
       <Text style={styles.title}>Sign In</Text>
       <Text style={styles.subtitle}>
-        Enter your email to receive a magic link. No password needed.
+        Sign in with Google to sync your data across devices.
       </Text>
 
-      {sent ? (
-        <View style={styles.sentBox}>
-          <Text style={styles.sentText}>Check your email for the login link.</Text>
-          <TouchableOpacity onPress={() => setSent(false)} activeOpacity={0.7}>
-            <Text style={styles.resendText}>Send again</Text>
-          </TouchableOpacity>
-        </View>
-      ) : (
-        <>
-          <TextInput
-            style={styles.input}
-            placeholder="you@example.com"
-            placeholderTextColor={colors.textLight}
-            value={email}
-            onChangeText={setEmail}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoComplete="email"
-          />
-          <TouchableOpacity
-            style={[styles.button, sending && styles.buttonDisabled]}
-            onPress={handleSend}
-            disabled={sending}
-            activeOpacity={0.7}
-          >
-            {sending ? (
-              <ActivityIndicator color="#fff" size="small" />
-            ) : (
-              <Text style={styles.buttonText}>Send Magic Link</Text>
-            )}
-          </TouchableOpacity>
-        </>
-      )}
+      <TouchableOpacity
+        style={[styles.googleButton, signing && styles.buttonDisabled]}
+        onPress={handleGoogleSignIn}
+        disabled={signing}
+        activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel={signing ? 'Signing in with Google' : 'Sign in with Google'}
+        accessibilityState={{ disabled: signing, busy: signing }}
+      >
+        {signing ? (
+          <ActivityIndicator color={colors.text} size="small" />
+        ) : (
+          <>
+            <Image
+              source={{ uri: 'https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg' }}
+              style={styles.googleIcon}
+            />
+            <Text style={styles.googleButtonText}>Sign in with Google</Text>
+          </>
+        )}
+      </TouchableOpacity>
 
       <Text style={styles.guest}>
         You can also use the app as a guest — your data stays on this device.
@@ -86,60 +64,38 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontFamily: fonts.body,
-    fontSize: 13,
+    fontSize: 14,
     color: colors.textMid,
-    marginBottom: spacing.md,
+    lineHeight: 20,
+    marginBottom: spacing.lg,
   },
-  input: {
-    fontFamily: fonts.body,
-    fontSize: 15,
-    color: colors.text,
+  googleButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    backgroundColor: colors.white,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    marginBottom: spacing.sm,
-    backgroundColor: '#fff',
-  },
-  button: {
-    backgroundColor: colors.teal,
-    borderRadius: 10,
     paddingVertical: 14,
-    alignItems: 'center',
     marginBottom: spacing.md,
   },
   buttonDisabled: {
     opacity: 0.6,
   },
-  buttonText: {
-    fontFamily: fonts.bodyBold,
-    fontSize: 14,
-    color: '#fff',
+  googleIcon: {
+    width: 20,
+    height: 20,
   },
-  sentBox: {
-    backgroundColor: colors.tealLight,
-    borderRadius: 10,
-    padding: spacing.md,
-    marginBottom: spacing.md,
-    alignItems: 'center',
-  },
-  sentText: {
+  googleButtonText: {
     fontFamily: fonts.bodyMedium,
-    fontSize: 14,
-    color: colors.tealDark,
-    textAlign: 'center',
-    marginBottom: 8,
-  },
-  resendText: {
-    fontFamily: fonts.bodyBold,
-    fontSize: 13,
-    color: colors.teal,
-    textDecorationLine: 'underline',
+    fontSize: 15,
+    color: colors.text,
   },
   guest: {
     fontFamily: fonts.body,
-    fontSize: 12,
+    fontSize: 14,
     color: colors.textLight,
     textAlign: 'center',
   },

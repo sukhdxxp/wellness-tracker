@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, TextInput, StyleSheet } from 'react-native';
 import { PillButton } from '@/components/ui/PillButton';
 import { Slider } from '@/components/ui/Slider';
-import { colors } from '@/config/theme';
+import { colors, fonts } from '@/config/theme';
 import { GymSession } from '@/types';
 
 interface Props {
@@ -26,10 +26,10 @@ const RATINGS: { value: GymSession['sessionRating']; label: string; color: strin
   { value: 'skipped', label: 'Skipped', color: colors.red },
 ];
 
-export function SessionHeader({ session, onChangeField }: Props) {
+export const SessionHeader = React.memo(function SessionHeader({ session, onChangeField }: Props) {
   return (
     <View>
-      <Text style={styles.label}>MUSCLE GROUP</Text>
+      <Text style={styles.label}>Muscle Group</Text>
       <View style={styles.pillRow}>
         {MUSCLE_GROUPS.map(mg => (
           <PillButton
@@ -42,7 +42,7 @@ export function SessionHeader({ session, onChangeField }: Props) {
         ))}
       </View>
 
-      <Text style={styles.label}>SESSION RATING</Text>
+      <Text style={styles.label}>Session Rating</Text>
       <View style={styles.pillRow}>
         {RATINGS.map(r => (
           <PillButton
@@ -69,17 +69,16 @@ export function SessionHeader({ session, onChangeField }: Props) {
       />
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   label: {
-    fontFamily: 'DMSans_700Bold',
-    fontSize: 9,
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
-    color: colors.textLight,
-    marginTop: 12,
-    marginBottom: 6,
+    fontFamily: fonts.heading,
+    fontSize: 14,
+    color: colors.textMid,
+    marginTop: 16,
+    marginBottom: 8,
+    letterSpacing: -0.2,
   },
   pillRow: {
     flexDirection: 'row',
@@ -91,8 +90,8 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: 8,
     padding: 10,
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 12,
+    fontFamily: fonts.body,
+    fontSize: 14,
     color: colors.text,
     minHeight: 50,
     marginTop: 8,

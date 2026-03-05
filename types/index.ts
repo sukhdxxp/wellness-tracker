@@ -106,6 +106,7 @@ export interface AppConfig {
     bodyFat: number;
     muscleMass: number;
     targetWeight: number;
+    targetBodyFat: number;
   };
   conditions: { condition: string; detail: string }[];
   routineBlocks: RoutineBlock[];

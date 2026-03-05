@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { DayEntry, StorageData } from '@/types';
 import * as storage from '@/lib/storage';
 import { todayKey } from '@/lib/dateUtils';
@@ -28,27 +28,42 @@ function createEmptyDay(): DayEntry {
   };
 }
 
-export function useToday() {
+function snapshotKey(day: DayEntry): string {
+  const { ts, ...rest } = day;
+  return JSON.stringify(rest);
+}
+
+export function useToday(dateKey?: string) {
   const [day, setDay] = useState<DayEntry>(createEmptyDay());
   const [streak, setStreak] = useState(0);
   const [loading, setLoading] = useState(true);
-  const key = todayKey();
+  const savedRef = useRef<string>(snapshotKey(createEmptyDay()));
+  const key = dateKey || todayKey();
+  const isToday = key === todayKey();
 
-  useEffect(() => {
-    Promise.all([storage.loadDay(key), storage.loadAll()]).then(([existing, allData]) => {
-      if (existing) setDay(existing);
-      setStreak(calculateStreak(allData));
-      setLoading(false);
-    });
+  const reload = useCallback(async () => {
+    setLoading(true);
+    const [existing, allData] = await Promise.all([storage.loadDay(key), storage.loadAll()]);
+    const loaded = existing || createEmptyDay();
+    setDay(loaded);
+    savedRef.current = snapshotKey(loaded);
+    setStreak(calculateStreak(allData));
+    setLoading(false);
   }, [key]);
 
+  useEffect(() => { reload(); }, [reload]);
+
   const save = useCallback(async () => {
+    if (!isToday) return;
     const entry = { ...day, saved: true, ts: Date.now() };
     setDay(entry);
+    savedRef.current = snapshotKey(entry);
     await storage.saveDay(key, entry);
     const allData = await storage.loadAll();
     setStreak(calculateStreak(allData));
-  }, [day, key]);
+  }, [day, key, isToday]);
+
+  const dirty = isToday && snapshotKey(day) !== savedRef.current;
 
   const setWin = useCallback((win: DayEntry['win']) => {
     setDay(prev => ({ ...prev, win }));
@@ -112,7 +127,7 @@ export function useToday() {
   }, []);
 
   return {
-    day, streak, loading, save,
+    day, streak, loading, dirty, isToday, save, reload,
     setWin, toggleRoutine, toggleSupplement, setSlider,
     toggleCraving, toggleMeal, toggleProtein, setSugar, setTextField,
   };

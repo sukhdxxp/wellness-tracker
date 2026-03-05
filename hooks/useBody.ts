@@ -12,17 +12,16 @@ export function useBody() {
   const [history, setHistory] = useState<MeasurementEntry[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const loadHistory = useCallback(async () => {
+  const reload = useCallback(async () => {
     const all = await storage.loadMeasurements();
     setHistory(all.slice().reverse());
-    // If there's an entry for today, load it
     const todayEntry = all.find(m => m.date === todayKey());
     if (todayEntry) setCurrent(todayEntry);
+    else setCurrent(createEmpty());
+    setLoading(false);
   }, []);
 
-  useEffect(() => {
-    loadHistory().then(() => setLoading(false));
-  }, [loadHistory]);
+  useEffect(() => { reload(); }, [reload]);
 
   const setField = useCallback((field: keyof MeasurementEntry, value: number | undefined) => {
     setCurrent(prev => ({ ...prev, [field]: value }));
@@ -42,8 +41,8 @@ export function useBody() {
       thr: current.thr,
     };
     await storage.saveMeasurement(entry);
-    await loadHistory();
-  }, [current, loadHistory]);
+    await reload();
+  }, [current, reload]);
 
-  return { current, history, loading, setField, save };
+  return { current, history, loading, setField, save, reload };
 }

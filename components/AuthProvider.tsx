@@ -9,7 +9,7 @@ interface AuthContextType {
   user: User | null;
   loading: boolean;
   isGuest: boolean;
-  sendMagicLink: (email: string) => Promise<{ error: any }>;
+  signInWithGoogle: () => Promise<{ error: any }>;
   logout: () => Promise<void>;
 }
 
@@ -18,7 +18,7 @@ const AuthContext = createContext<AuthContextType>({
   user: null,
   loading: true,
   isGuest: true,
-  sendMagicLink: async () => ({ error: null }),
+  signInWithGoogle: async () => ({ error: null }),
   logout: async () => {},
 });
 

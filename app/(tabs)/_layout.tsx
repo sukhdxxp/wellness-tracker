@@ -1,21 +1,22 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
 import { Platform } from 'react-native';
+import { ClipboardList, Brain, Dumbbell, Scale, BarChart2, User } from 'lucide-react-native';
 import { colors, fonts } from '@/config/theme';
 
 function TabIcon({ name, color, size }: { name: string; color: string; size: number }) {
-  // Simple SVG-free tab icons using unicode/emoji
-  const icons: Record<string, string> = {
-    today: '📋',
-    audhd: '🧠',
-    body: '💪',
-    analytics: '📊',
-    gym: '🏋️',
-    profile: '👤',
-  };
-  return (
-    <span style={{ fontSize: size - 4 }}>{icons[name] || '•'}</span>
-  );
+  const iconSize = size - 4;
+  const props = { size: iconSize, color, strokeWidth: 1.8 };
+
+  switch (name) {
+    case 'home': return <ClipboardList {...props} />;
+    case 'audhd': return <Brain {...props} />;
+    case 'body': return <Scale {...props} />;
+    case 'analytics': return <BarChart2 {...props} />;
+    case 'gym': return <Dumbbell {...props} />;
+    case 'profile': return <User {...props} />;
+    default: return <ClipboardList {...props} />;
+  }
 }
 
 export default function TabLayout() {
@@ -25,12 +26,16 @@ export default function TabLayout() {
         tabBarActiveTintColor: colors.teal,
         tabBarInactiveTintColor: colors.textLight,
         tabBarStyle: {
-          backgroundColor: colors.white,
-          borderTopWidth: 1,
-          borderTopColor: colors.border,
-          height: Platform.OS === 'web' ? 60 : 80,
-          paddingBottom: Platform.OS === 'web' ? 8 : 24,
+          backgroundColor: colors.cream,
+          borderTopWidth: 0,
+          height: Platform.OS === 'web' ? 68 : 88,
+          paddingBottom: Platform.OS === 'web' ? 10 : 26,
           paddingTop: 8,
+          shadowColor: '#1a1a1a',
+          shadowOffset: { width: 0, height: -1 },
+          shadowOpacity: 0.05,
+          shadowRadius: 4,
+          elevation: 4,
         },
         tabBarLabelStyle: {
           fontFamily: fonts.bodyMedium,
@@ -38,19 +43,22 @@ export default function TabLayout() {
         },
         headerStyle: {
           backgroundColor: colors.cream,
+          shadowColor: 'transparent',
+          elevation: 0,
         },
         headerTitleStyle: {
           fontFamily: fonts.heading,
-          fontSize: 20,
+          fontSize: 22,
           color: colors.text,
+          letterSpacing: -0.5,
         },
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Today',
-          tabBarIcon: ({ color, size }) => <TabIcon name="today" color={color} size={size} />,
+          title: 'Home',
+          tabBarIcon: ({ color, size }) => <TabIcon name="home" color={color} size={size} />,
         }}
       />
       <Tabs.Screen

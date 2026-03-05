@@ -11,7 +11,7 @@ interface Props {
   onChange: (field: 'pain' | 'mood' | 'energy' | 'sleep', value: number) => void;
 }
 
-export function SymptomSliders({ pain, mood, energy, sleep, onChange }: Props) {
+export const SymptomSliders = React.memo(function SymptomSliders({ pain, mood, energy, sleep, onChange }: Props) {
   return (
     <View>
       <Slider label="Pain" value={pain} onValueChange={(v) => onChange('pain', v)} color={colors.orange} />
@@ -20,4 +20,4 @@ export function SymptomSliders({ pain, mood, energy, sleep, onChange }: Props) {
       <Slider label="Sleep" value={sleep} onValueChange={(v) => onChange('sleep', v)} color={colors.teal} />
     </View>
   );
-}
+});

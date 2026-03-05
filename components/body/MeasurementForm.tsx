@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, TextInput, StyleSheet } from 'react-native';
-import { colors } from '@/config/theme';
+import { colors, fonts } from '@/config/theme';
 import { MeasurementEntry } from '@/types';
 
 interface FieldDef {
@@ -59,11 +59,14 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   field: {
-    width: '47%',
+    flexBasis: '45%',
+    flexGrow: 1,
+    flexShrink: 1,
+    minWidth: 120,
   },
   label: {
-    fontFamily: 'DMSans_500Medium',
-    fontSize: 11,
+    fontFamily: fonts.bodyMedium,
+    fontSize: 13,
     color: colors.textMid,
     marginBottom: 4,
   },
@@ -77,14 +80,16 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
+    minWidth: 0,
     paddingVertical: 10,
-    fontFamily: 'DMSans_400Regular',
+    fontFamily: fonts.body,
     fontSize: 14,
     color: colors.text,
   },
   unit: {
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 11,
+    flexShrink: 0,
+    fontFamily: fonts.body,
+    fontSize: 12,
     color: colors.textLight,
   },
 });

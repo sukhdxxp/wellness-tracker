@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { AuDHDEntry, AuDHDSymptomKey, AuDHDSymptomEntry } from '@/types';
 import * as storage from '@/lib/storage';
 import { todayKey } from '@/lib/dateUtils';
@@ -13,23 +13,35 @@ function createEmptyEntry(): AuDHDEntry {
   return { ts: Date.now(), date: todayKey(), symptoms };
 }
 
+function snapshotKey(entry: AuDHDEntry): string {
+  const { ts, ...rest } = entry;
+  return JSON.stringify(rest);
+}
+
 export function useAuDHD() {
   const [entry, setEntry] = useState<AuDHDEntry>(createEmptyEntry());
   const [loading, setLoading] = useState(true);
+  const savedRef = useRef<string>(snapshotKey(createEmptyEntry()));
   const key = todayKey();
 
-  useEffect(() => {
-    storage.loadAuDHD(key).then(existing => {
-      if (existing) setEntry(existing);
-      setLoading(false);
-    });
+  const reload = useCallback(async () => {
+    const existing = await storage.loadAuDHD(key);
+    const loaded = existing || createEmptyEntry();
+    setEntry(loaded);
+    savedRef.current = snapshotKey(loaded);
+    setLoading(false);
   }, [key]);
+
+  useEffect(() => { reload(); }, [reload]);
 
   const save = useCallback(async () => {
     const toSave = { ...entry, ts: Date.now(), date: key };
     setEntry(toSave);
+    savedRef.current = snapshotKey(toSave);
     await storage.saveAuDHD(key, toSave);
   }, [entry, key]);
+
+  const dirty = snapshotKey(entry) !== savedRef.current;
 
   const toggleHappened = useCallback((symptomKey: AuDHDSymptomKey) => {
     setEntry(prev => ({
@@ -65,5 +77,5 @@ export function useAuDHD() {
     }));
   }, []);
 
-  return { entry, loading, save, toggleHappened, setSeverity, setNote };
+  return { entry, loading, dirty, save, reload, toggleHappened, setSeverity, setNote };
 }

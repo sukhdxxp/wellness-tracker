@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { Card } from '@/components/ui/Card';
-import { colors } from '@/config/theme';
+import { StatBox } from '@/components/ui/StatBox';
+import { colors, fonts } from '@/config/theme';
 import { StorageData } from '@/types';
 import { getMonthData } from '@/lib/analyticsHelpers';
 import { getDaysInMonth, getFirstDayOfMonth, todayKey } from '@/lib/dateUtils';
@@ -40,9 +42,9 @@ export function CalendarView({ data }: Props) {
     <View>
       {/* Month Nav */}
       <View style={styles.navRow}>
-        <TouchableOpacity onPress={prevMonth}><Text style={styles.navArrow}>←</Text></TouchableOpacity>
+        <TouchableOpacity onPress={prevMonth} style={styles.navBtn} accessibilityRole="button" accessibilityLabel="Previous month"><ChevronLeft size={20} color={colors.teal} strokeWidth={2} /></TouchableOpacity>
         <Text style={styles.monthTitle}>{MONTHS[month]} {year}</Text>
-        <TouchableOpacity onPress={nextMonth}><Text style={styles.navArrow}>→</Text></TouchableOpacity>
+        <TouchableOpacity onPress={nextMonth} style={styles.navBtn} accessibilityRole="button" accessibilityLabel="Next month"><ChevronRight size={20} color={colors.teal} strokeWidth={2} /></TouchableOpacity>
       </View>
 
       {/* Calendar Grid */}
@@ -64,7 +66,7 @@ export function CalendarView({ data }: Props) {
 
             return (
               <View key={i} style={[styles.cell, cellStyle, isToday && styles.cellToday]}>
-                <Text style={[styles.cellText, (status === 'full' || status === 'partial') && { color: '#ffffff' }]}>{day}</Text>
+                <Text style={[styles.cellText, (status === 'full' || status === 'partial') && { color: colors.white }]}>{day}</Text>
               </View>
             );
           })}
@@ -73,18 +75,9 @@ export function CalendarView({ data }: Props) {
 
       {/* Monthly Stats */}
       <View style={styles.statsRow}>
-        <View style={styles.statBox}>
-          <Text style={styles.statValue}>{monthData.daysLogged}</Text>
-          <Text style={styles.statLabel}>Days Logged</Text>
-        </View>
-        <View style={styles.statBox}>
-          <Text style={styles.statValue}>{monthData.avgPain || '—'}</Text>
-          <Text style={styles.statLabel}>Avg Pain</Text>
-        </View>
-        <View style={styles.statBox}>
-          <Text style={styles.statValue}>{monthData.avgMood || '—'}</Text>
-          <Text style={styles.statLabel}>Avg Mood</Text>
-        </View>
+        <StatBox value={monthData.daysLogged} label="Days Logged" borderColor={colors.teal} />
+        <StatBox value={monthData.avgPain || '\u2014'} label="Avg Pain" borderColor={colors.teal} />
+        <StatBox value={monthData.avgMood || '\u2014'} label="Avg Mood" borderColor={colors.teal} />
       </View>
     </View>
   );
@@ -95,18 +88,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginHorizontal: 14,
+    marginHorizontal: 16,
     marginBottom: 4,
   },
-  navArrow: {
-    fontSize: 20,
-    color: colors.teal,
-    padding: 8,
+  navBtn: {
+    padding: 10,
   },
   monthTitle: {
-    fontFamily: 'DMSerifDisplay_400Regular',
-    fontSize: 18,
+    fontFamily: fonts.heading,
+    fontSize: 22,
     color: colors.text,
+    letterSpacing: -0.5,
   },
   dayLabelsRow: {
     flexDirection: 'row',
@@ -115,8 +107,8 @@ const styles = StyleSheet.create({
   dayLabel: {
     flex: 1,
     textAlign: 'center',
-    fontFamily: 'DMSans_700Bold',
-    fontSize: 10,
+    fontFamily: fonts.bodyBold,
+    fontSize: 12,
     color: colors.textLight,
   },
   grid: {
@@ -149,39 +141,14 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   cellText: {
-    fontFamily: 'DMSans_500Medium',
-    fontSize: 11,
+    fontFamily: fonts.bodyMedium,
+    fontSize: 13,
     color: colors.text,
   },
   statsRow: {
     flexDirection: 'row',
     gap: 8,
-    marginHorizontal: 14,
-    marginTop: 8,
-  },
-  statBox: {
-    flex: 1,
-    backgroundColor: colors.white,
-    borderRadius: 10,
-    padding: 12,
-    alignItems: 'center',
-    borderTopWidth: 3,
-    borderTopColor: colors.teal,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  statValue: {
-    fontFamily: 'DMSerifDisplay_400Regular',
-    fontSize: 24,
-    color: colors.text,
-  },
-  statLabel: {
-    fontFamily: 'DMSans_500Medium',
-    fontSize: 10,
-    color: colors.textLight,
-    marginTop: 2,
+    marginHorizontal: 16,
+    marginTop: 10,
   },
 });

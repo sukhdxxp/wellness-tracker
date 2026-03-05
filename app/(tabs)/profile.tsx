@@ -6,13 +6,15 @@ import { ProfileCard } from '@/components/profile/ProfileCard';
 import { RoutineEditor } from '@/components/profile/RoutineEditor';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { SaveButton } from '@/components/ui/SaveButton';
+import { TabErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { useConfig } from '@/hooks/useConfig';
 import { useToast } from '@/components/ui/ToastProvider';
 import { colors, fonts, spacing } from '@/config/theme';
 import { exportAll, importAll, pickFile } from '@/lib/exportImport';
+import { BodyGoalsEditor } from '@/components/profile/BodyGoalsEditor';
 import { RoutineBlock } from '@/types';
 
-export default function ProfileScreen() {
+function ProfileScreenContent() {
   const { isGuest } = useAuthContext();
   const { config, updateConfig } = useConfig();
   const { showToast } = useToast();
@@ -40,20 +42,26 @@ export default function ProfileScreen() {
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       {isGuest ? <LoginCard /> : <ProfileCard />}
 
+      <SectionHeader title="Body Goals" />
+      <BodyGoalsEditor
+        baseline={config.bodyBaseline}
+        onChange={(updated) => updateConfig({ ...config, bodyBaseline: updated })}
+      />
+
+      <SectionHeader title="Daily Routine" />
+      <RoutineEditor blocks={config.routineBlocks} onChange={handleRoutineChange} />
+
       <SectionHeader title="Data Management" />
       <View style={styles.section}>
         <View style={styles.row}>
-          <TouchableOpacity style={styles.btn} onPress={handleExport} activeOpacity={0.7}>
+          <TouchableOpacity style={styles.btn} onPress={handleExport} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Export backup">
             <Text style={styles.btnText}>Export Backup</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={[styles.btn, styles.btnOutline]} onPress={handleImport} activeOpacity={0.7}>
+          <TouchableOpacity style={[styles.btn, styles.btnOutline]} onPress={handleImport} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Import backup">
             <Text style={[styles.btnText, { color: colors.teal }]}>Import Backup</Text>
           </TouchableOpacity>
         </View>
       </View>
-
-      <SectionHeader title="Daily Routine" />
-      <RoutineEditor blocks={config.routineBlocks} onChange={handleRoutineChange} />
 
       {isGuest && (
         <Text style={styles.footer}>
@@ -64,11 +72,19 @@ export default function ProfileScreen() {
   );
 }
 
+export default function ProfileScreen() {
+  return (
+    <TabErrorBoundary fallbackTitle="Could not load profile">
+      <ProfileScreenContent />
+    </TabErrorBoundary>
+  );
+}
+
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.cream },
-  content: { paddingBottom: 40 },
+  content: { paddingBottom: 80 },
   section: {
-    marginHorizontal: spacing.md,
+    marginHorizontal: 16,
   },
   row: {
     flexDirection: 'row',
@@ -77,8 +93,8 @@ const styles = StyleSheet.create({
   },
   btn: {
     flex: 1,
-    paddingVertical: 12,
-    borderRadius: 10,
+    paddingVertical: 14,
+    borderRadius: 12,
     backgroundColor: colors.teal,
     alignItems: 'center',
   },
@@ -89,12 +105,12 @@ const styles = StyleSheet.create({
   },
   btnText: {
     fontFamily: fonts.bodyBold,
-    fontSize: 12,
-    color: '#ffffff',
+    fontSize: 14,
+    color: colors.white,
   },
   footer: {
     fontFamily: fonts.body,
-    fontSize: 12,
+    fontSize: 14,
     color: colors.textLight,
     textAlign: 'center',
     marginTop: spacing.xl,

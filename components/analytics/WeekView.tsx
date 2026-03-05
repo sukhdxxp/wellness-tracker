@@ -2,7 +2,8 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Card } from '@/components/ui/Card';
 import { ProgressBar } from '@/components/ui/ProgressBar';
-import { colors } from '@/config/theme';
+import { StatBox } from '@/components/ui/StatBox';
+import { colors, fonts } from '@/config/theme';
 import { StorageData } from '@/types';
 import { getWeekAverages, getWeekChartData, getHabitCompletion } from '@/lib/analyticsHelpers';
 
@@ -19,18 +20,9 @@ export function WeekView({ data }: Props) {
     <View>
       {/* Stat Boxes */}
       <View style={styles.statsRow}>
-        <View style={[styles.statBox, { borderTopColor: colors.orange }]}>
-          <Text style={styles.statValue}>{avgs.pain || '—'}</Text>
-          <Text style={styles.statLabel}>Avg Pain</Text>
-        </View>
-        <View style={[styles.statBox, { borderTopColor: colors.teal }]}>
-          <Text style={styles.statValue}>{avgs.mood || '—'}</Text>
-          <Text style={styles.statLabel}>Avg Mood</Text>
-        </View>
-        <View style={[styles.statBox, { borderTopColor: colors.tealMid }]}>
-          <Text style={styles.statValue}>{avgs.energy || '—'}</Text>
-          <Text style={styles.statLabel}>Avg Energy</Text>
-        </View>
+        <StatBox value={avgs.pain || '\u2014'} label="Avg Pain" borderColor={colors.orange} />
+        <StatBox value={avgs.mood || '\u2014'} label="Avg Mood" borderColor={colors.teal} />
+        <StatBox value={avgs.energy || '\u2014'} label="Avg Energy" borderColor={colors.tealMid} />
       </View>
 
       {/* Simple Chart */}
@@ -86,38 +78,15 @@ const styles = StyleSheet.create({
   statsRow: {
     flexDirection: 'row',
     gap: 8,
-    marginHorizontal: 14,
+    marginHorizontal: 16,
     marginTop: 8,
   },
-  statBox: {
-    flex: 1,
-    backgroundColor: colors.white,
-    borderRadius: 10,
-    padding: 12,
-    alignItems: 'center',
-    borderTopWidth: 3,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  statValue: {
-    fontFamily: 'DMSerifDisplay_400Regular',
-    fontSize: 24,
-    color: colors.text,
-  },
-  statLabel: {
-    fontFamily: 'DMSans_500Medium',
-    fontSize: 10,
-    color: colors.textLight,
-    marginTop: 2,
-  },
   chartTitle: {
-    fontFamily: 'DMSans_700Bold',
-    fontSize: 12,
+    fontFamily: fonts.heading,
+    fontSize: 17,
     color: colors.text,
     marginBottom: 12,
+    letterSpacing: -0.3,
   },
   chartGrid: {
     flexDirection: 'row',
@@ -138,13 +107,13 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   bar: {
-    width: 6,
-    borderRadius: 3,
-    minHeight: 2,
+    width: 7,
+    borderRadius: 4,
+    minHeight: 3,
   },
   chartLabel: {
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 9,
+    fontFamily: fonts.body,
+    fontSize: 11,
     color: colors.textLight,
     marginTop: 4,
   },
@@ -165,8 +134,8 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   legendText: {
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 10,
+    fontFamily: fonts.body,
+    fontSize: 12,
     color: colors.textMid,
   },
 });

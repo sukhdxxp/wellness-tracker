@@ -19,7 +19,7 @@ export function useAuth() {
         setSession(session);
         setUser(session?.user ?? null);
 
-        // Clean URL hash after magic link redirect
+        // Clean URL hash after OAuth redirect
         if (_event === 'SIGNED_IN' && typeof window !== 'undefined' && window.location.hash) {
           window.history.replaceState(null, '', window.location.pathname);
         }
@@ -29,14 +29,14 @@ export function useAuth() {
     return () => subscription.unsubscribe();
   }, []);
 
-  const sendMagicLink = useCallback(async (email: string) => {
+  const signInWithGoogle = useCallback(async () => {
     const redirectTo = typeof window !== 'undefined'
       ? window.location.origin
       : undefined;
 
-    const { error } = await supabase.auth.signInWithOtp({
-      email,
-      options: { emailRedirectTo: redirectTo },
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo },
     });
     return { error };
   }, []);
@@ -45,5 +45,5 @@ export function useAuth() {
     await supabase.auth.signOut();
   }, []);
 
-  return { session, user, loading, isGuest: !session, sendMagicLink, logout };
+  return { session, user, loading, isGuest: !session, signInWithGoogle, logout };
 }

@@ -10,7 +10,8 @@ React Native (Expo SDK 55, web-first) wellness tracker for chronic illness manag
 - **Storage**: AsyncStorage (localStorage on web) + Supabase PostgreSQL for logged-in users
 - **Auth**: Supabase Magic Link (passwordless email)
 - **Charts**: react-native-chart-kit ^6.12.0
-- **Fonts**: DM Serif Display (headings), DM Sans 400/500/700 (body)
+- **Icons**: lucide-react-native (ALL icons must use Lucide — no emojis, no unicode symbols, no @expo/vector-icons)
+- **Fonts**: Space Grotesk 700 (headings), Inter 400/500/700 (body)
 
 ## Running Locally
 ```bash
@@ -144,6 +145,14 @@ supabase/
 - Loads both local and remote data in parallel
 - Merge: remote wins for same date_key conflicts, local-only entries pushed to Supabase
 - Config: remote wins if exists, otherwise local config pushed up
+
+## Icons (lucide-react-native)
+- **ALWAYS** use `lucide-react-native` for ALL icons — never use emojis, unicode characters, or other icon libraries
+- Import individual icons: `import { Check, ChevronLeft, X } from 'lucide-react-native'`
+- Standard props: `size={16} color={colors.teal} strokeWidth={1.8}`
+- AuDHD symptom icons are mapped by key in `SymptomCard.tsx` (Ear, Repeat, HeartCrack, Layers, Waves, Drama, Search, Moon)
+- Tab bar icons: ClipboardList, Brain, Dumbbell, BarChart2, User
+- For checkmarks use `Check`, for remove/close use `X`, for navigation use `ChevronLeft`/`ChevronRight`
 
 ## Design System (config/theme.ts)
 | Token | Value |

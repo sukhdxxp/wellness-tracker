@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
+import { ChevronUp, ChevronDown, X } from 'lucide-react-native';
 import { Card } from '@/components/ui/Card';
 import { colors, fonts, spacing } from '@/config/theme';
 import { RoutineBlock } from '@/types';
@@ -56,14 +57,14 @@ export function RoutineEditor({ blocks, onChange }: Props) {
             <Text style={styles.label} numberOfLines={1}>{block.label}</Text>
           </View>
           <View style={styles.actions}>
-            <TouchableOpacity onPress={() => handleMoveUp(block.index)} disabled={i === 0} activeOpacity={0.6}>
-              <Text style={[styles.actionBtn, i === 0 && styles.disabled]}>▲</Text>
+            <TouchableOpacity onPress={() => handleMoveUp(block.index)} disabled={i === 0} activeOpacity={0.6} style={[styles.actionBtn, i === 0 && styles.disabled]} accessibilityRole="button" accessibilityLabel={`Move ${block.label} up`} accessibilityState={{ disabled: i === 0 }}>
+              <ChevronUp size={18} color={colors.textMid} strokeWidth={2} />
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => handleMoveDown(block.index)} disabled={i === blocks.length - 1} activeOpacity={0.6}>
-              <Text style={[styles.actionBtn, i === blocks.length - 1 && styles.disabled]}>▼</Text>
+            <TouchableOpacity onPress={() => handleMoveDown(block.index)} disabled={i === blocks.length - 1} activeOpacity={0.6} style={[styles.actionBtn, i === blocks.length - 1 && styles.disabled]} accessibilityRole="button" accessibilityLabel={`Move ${block.label} down`} accessibilityState={{ disabled: i === blocks.length - 1 }}>
+              <ChevronDown size={18} color={colors.textMid} strokeWidth={2} />
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => handleRemove(block.index)} activeOpacity={0.6}>
-              <Text style={[styles.actionBtn, { color: colors.red }]}>✕</Text>
+            <TouchableOpacity onPress={() => handleRemove(block.index)} activeOpacity={0.6} style={styles.actionBtn} accessibilityRole="button" accessibilityLabel={`Remove ${block.label}`}>
+              <X size={16} color={colors.red} strokeWidth={2} />
             </TouchableOpacity>
           </View>
         </View>
@@ -85,7 +86,7 @@ export function RoutineEditor({ blocks, onChange }: Props) {
           onChangeText={setNewLabel}
           onSubmitEditing={handleAdd}
         />
-        <TouchableOpacity style={styles.addBtn} onPress={handleAdd} activeOpacity={0.7}>
+        <TouchableOpacity style={styles.addBtn} onPress={handleAdd} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Add routine block">
           <Text style={styles.addBtnText}>+</Text>
         </TouchableOpacity>
       </View>
@@ -114,24 +115,27 @@ const styles = StyleSheet.create({
   },
   time: {
     fontFamily: fonts.bodyMedium,
-    fontSize: 12,
+    fontSize: 13,
     color: colors.textMid,
     minWidth: 50,
   },
   label: {
     fontFamily: fonts.body,
-    fontSize: 13,
+    fontSize: 14,
     color: colors.text,
     flex: 1,
   },
   actions: {
     flexDirection: 'row',
-    gap: 12,
+    gap: 4,
     alignItems: 'center',
   },
   actionBtn: {
-    fontSize: 14,
-    color: colors.textMid,
+    padding: 8,
+    minWidth: 32,
+    minHeight: 32,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
   },
   disabled: {
     opacity: 0.25,
@@ -144,7 +148,7 @@ const styles = StyleSheet.create({
   },
   input: {
     fontFamily: fonts.body,
-    fontSize: 13,
+    fontSize: 14,
     color: colors.text,
     borderWidth: 1,
     borderColor: colors.border,
@@ -167,7 +171,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   addBtnText: {
-    color: '#fff',
+    color: colors.white,
     fontSize: 20,
     fontWeight: '700',
     lineHeight: 22,

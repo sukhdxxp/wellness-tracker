@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, TextInput, StyleSheet } from 'react-native';
 import { PillButton } from '@/components/ui/PillButton';
-import { colors } from '@/config/theme';
+import { colors, fonts } from '@/config/theme';
 
 interface Props {
   options: string[];
@@ -11,7 +11,7 @@ interface Props {
   onNotesChange: (text: string) => void;
 }
 
-export function CravingsPills({ options, selected, onToggle, notes, onNotesChange }: Props) {
+export const CravingsPills = React.memo(function CravingsPills({ options, selected, onToggle, notes, onNotesChange }: Props) {
   return (
     <View>
       <View style={styles.pills}>
@@ -36,7 +36,7 @@ export function CravingsPills({ options, selected, onToggle, notes, onNotesChang
       />
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   pills: {
@@ -45,13 +45,13 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   input: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 8,
-    padding: 10,
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 12,
-    color: colors.text,
-    minHeight: 50,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+    paddingVertical: 8,
+    paddingHorizontal: 2,
+    fontFamily: fonts.body,
+    fontSize: 13,
+    color: colors.textMid,
+    minHeight: 40,
   },
 });

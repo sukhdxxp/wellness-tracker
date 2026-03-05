@@ -35,13 +35,15 @@ export function useGym() {
   const [loading, setLoading] = useState(true);
   const key = todayKey();
 
-  useEffect(() => {
-    Promise.all([storage.loadGymSession(key), storage.loadAll()]).then(([existing, allData]) => {
-      if (existing) setSession(existing);
-      setAllSessions(allData.gym || {});
-      setLoading(false);
-    });
+  const reload = useCallback(async () => {
+    const [existing, allData] = await Promise.all([storage.loadGymSession(key), storage.loadAll()]);
+    if (existing) setSession(existing);
+    else setSession(createEmptySession());
+    setAllSessions(allData.gym || {});
+    setLoading(false);
   }, [key]);
+
+  useEffect(() => { reload(); }, [reload]);
 
   const save = useCallback(async () => {
     const toSave = { ...session, ts: Date.now(), date: key };
@@ -78,7 +80,7 @@ export function useGym() {
   }, []);
 
   return {
-    session, allSessions, loading, save,
+    session, allSessions, loading, save, reload,
     setSessionField, addExercise, updateExercise, removeExercise,
   };
 }

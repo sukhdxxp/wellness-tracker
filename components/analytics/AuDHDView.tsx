@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Card } from '@/components/ui/Card';
-import { colors } from '@/config/theme';
+import { StatBox } from '@/components/ui/StatBox';
+import { colors, fonts } from '@/config/theme';
 import { StorageData, AuDHDSymptomKey } from '@/types';
 import { getAuDHDWeeklySnapshot, getCorrelationTable, getRecentAuDHDLogs } from '@/lib/analyticsHelpers';
 import { keyToDate, formatShortDate } from '@/lib/dateUtils';
@@ -36,18 +37,9 @@ export function AuDHDView({ data }: Props) {
     <View>
       {/* Snapshot Stats */}
       <View style={styles.statsRow}>
-        <View style={[styles.statBox, { borderTopColor: colors.purple }]}>
-          <Text style={styles.statValue}>{snapshot.daysLogged}</Text>
-          <Text style={styles.statLabel}>Days Logged</Text>
-        </View>
-        <View style={[styles.statBox, { borderTopColor: colors.purpleMid }]}>
-          <Text style={[styles.statValue, { fontSize: 14 }]}>{snapshot.mostFrequent}</Text>
-          <Text style={styles.statLabel}>Most Frequent</Text>
-        </View>
-        <View style={[styles.statBox, { borderTopColor: colors.orange }]}>
-          <Text style={styles.statValue}>{snapshot.avgSeverity || '—'}</Text>
-          <Text style={styles.statLabel}>Avg Severity</Text>
-        </View>
+        <StatBox value={snapshot.daysLogged} label="Days Logged" borderColor={colors.purple} />
+        <StatBox value={snapshot.mostFrequent} label="Most Frequent" borderColor={colors.purpleMid} valueFontSize={14} />
+        <StatBox value={snapshot.avgSeverity || '\u2014'} label="Avg Severity" borderColor={colors.orange} />
       </View>
 
       {/* Correlation Table */}
@@ -55,14 +47,14 @@ export function AuDHDView({ data }: Props) {
         <Text style={styles.sectionTitle}>Symptom Correlations</Text>
         <View style={styles.corrHeader}>
           <Text style={[styles.corrCell, { flex: 2 }]}>Symptom</Text>
-          <Text style={styles.corrCell}>Pain ≥7</Text>
-          <Text style={styles.corrCell}>Sleep ≤4</Text>
+          <Text style={styles.corrCell}>Pain {'\u2265'}7</Text>
+          <Text style={styles.corrCell}>Sleep {'\u2264'}4</Text>
         </View>
         {(Object.keys(SYMPTOM_LABELS) as AuDHDSymptomKey[]).map(key => (
           <View key={key} style={styles.corrRow}>
             <Text style={[styles.corrCell, { flex: 2, color: SYMPTOM_COLORS[key] }]}>{SYMPTOM_LABELS[key]}</Text>
-            <Text style={styles.corrCell}>{correlation[key]?.highPain ?? '—'}</Text>
-            <Text style={styles.corrCell}>{correlation[key]?.poorSleep ?? '—'}</Text>
+            <Text style={styles.corrCell}>{correlation[key]?.highPain ?? '\u2014'}</Text>
+            <Text style={styles.corrCell}>{correlation[key]?.poorSleep ?? '\u2014'}</Text>
           </View>
         ))}
       </Card>
@@ -71,7 +63,7 @@ export function AuDHDView({ data }: Props) {
       <Card>
         <Text style={styles.sectionTitle}>Recent AuDHD Logs</Text>
         {recentLogs.length === 0 ? (
-          <Text style={styles.empty}>No logs yet</Text>
+          <Text style={styles.empty}>No logs yet. Your first entry will appear here -- and that is where the patterns begin.</Text>
         ) : (
           recentLogs.map((log, i) => (
             <View key={i} style={styles.logEntry}>
@@ -89,7 +81,7 @@ export function AuDHDView({ data }: Props) {
                     </View>
                   );
                 })}
-                {log.firedSymptoms.length === 0 && <Text style={styles.empty}>No symptoms recorded</Text>}
+                {log.firedSymptoms.length === 0 && <Text style={styles.empty}>A quiet day. Those matter too.</Text>}
               </View>
             </View>
           ))
@@ -97,7 +89,7 @@ export function AuDHDView({ data }: Props) {
       </Card>
 
       {/* Export */}
-      <TouchableOpacity style={styles.exportBtn} onPress={() => exportData()} activeOpacity={0.7}>
+      <TouchableOpacity style={styles.exportBtn} onPress={() => exportData()} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Export data">
         <Text style={styles.exportText}>Export Data</Text>
       </TouchableOpacity>
     </View>
@@ -108,38 +100,15 @@ const styles = StyleSheet.create({
   statsRow: {
     flexDirection: 'row',
     gap: 8,
-    marginHorizontal: 14,
+    marginHorizontal: 16,
     marginTop: 8,
   },
-  statBox: {
-    flex: 1,
-    backgroundColor: colors.white,
-    borderRadius: 10,
-    padding: 12,
-    alignItems: 'center',
-    borderTopWidth: 3,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  statValue: {
-    fontFamily: 'DMSerifDisplay_400Regular',
-    fontSize: 24,
-    color: colors.text,
-  },
-  statLabel: {
-    fontFamily: 'DMSans_500Medium',
-    fontSize: 10,
-    color: colors.textLight,
-    marginTop: 2,
-  },
   sectionTitle: {
-    fontFamily: 'DMSans_700Bold',
-    fontSize: 12,
+    fontFamily: fonts.heading,
+    fontSize: 17,
     color: colors.text,
     marginBottom: 10,
+    letterSpacing: -0.3,
   },
   corrHeader: {
     flexDirection: 'row',
@@ -149,12 +118,12 @@ const styles = StyleSheet.create({
   },
   corrRow: {
     flexDirection: 'row',
-    paddingVertical: 5,
+    paddingVertical: 6,
   },
   corrCell: {
     flex: 1,
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 10,
+    fontFamily: fonts.body,
+    fontSize: 13,
     color: colors.textMid,
     textAlign: 'center',
   },
@@ -165,13 +134,13 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   logDate: {
-    fontFamily: 'DMSans_700Bold',
-    fontSize: 12,
+    fontFamily: fonts.bodyBold,
+    fontSize: 14,
     color: colors.text,
     marginBottom: 4,
   },
   logSymptoms: {
-    gap: 4,
+    gap: 6,
   },
   logSymptom: {
     flexDirection: 'row',
@@ -180,33 +149,33 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   logSymptomName: {
-    fontFamily: 'DMSans_500Medium',
-    fontSize: 11,
+    fontFamily: fonts.bodyMedium,
+    fontSize: 13,
   },
   badge: {
-    fontFamily: 'DMSans_700Bold',
-    fontSize: 9,
-    color: '#ffffff',
-    paddingHorizontal: 6,
+    fontFamily: fonts.bodyBold,
+    fontSize: 11,
+    color: colors.white,
+    paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 8,
     overflow: 'hidden',
   },
   logNote: {
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 10,
+    fontFamily: fonts.body,
+    fontSize: 12,
     color: colors.textLight,
     fontStyle: 'italic',
   },
   empty: {
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 11,
+    fontFamily: fonts.body,
+    fontSize: 14,
     color: colors.textLight,
     textAlign: 'center',
     paddingVertical: 10,
   },
   exportBtn: {
-    marginHorizontal: 14,
+    marginHorizontal: 16,
     marginTop: 14,
     marginBottom: 20,
     paddingVertical: 14,
@@ -215,8 +184,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   exportText: {
-    fontFamily: 'DMSans_700Bold',
+    fontFamily: fonts.bodyBold,
     fontSize: 14,
-    color: '#ffffff',
+    color: colors.white,
   },
 });

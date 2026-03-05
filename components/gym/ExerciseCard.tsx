@@ -1,9 +1,10 @@
 import React from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
+import { X } from 'lucide-react-native';
 import { Card } from '@/components/ui/Card';
 import { Slider } from '@/components/ui/Slider';
 import { PillButton } from '@/components/ui/PillButton';
-import { colors } from '@/config/theme';
+import { colors, fonts } from '@/config/theme';
 import { GymExercise } from '@/types';
 
 interface Props {
@@ -22,17 +23,19 @@ const DOABILITY: { value: GymExercise['doability']; label: string }[] = [
   { value: 'skipped', label: 'Skipped' },
 ];
 
-export function ExerciseCard({ exercise, index, onChange, onRemove, exerciseNames }: Props) {
+export const ExerciseCard = React.memo(function ExerciseCard({ exercise, index, onChange, onRemove, exerciseNames }: Props) {
   const update = (field: keyof GymExercise, value: any) => {
     onChange({ ...exercise, [field]: value });
   };
 
   return (
-    <Card borderColor={colors.green}>
+    <Card style={styles.cardOverride}>
       <View style={styles.headerRow}>
-        <Text style={styles.exerciseNum}>#{index + 1}</Text>
-        <TouchableOpacity onPress={onRemove}>
-          <Text style={styles.remove}>{'\u2715'}</Text>
+        <View style={styles.numBadge}>
+          <Text style={styles.exerciseNum}>{index + 1}</Text>
+        </View>
+        <TouchableOpacity onPress={onRemove} style={styles.removeBtn} activeOpacity={0.6} accessibilityRole="button" accessibilityLabel={`Remove exercise ${index + 1}`}>
+          <X size={16} color={colors.red} strokeWidth={2} />
         </TouchableOpacity>
       </View>
 
@@ -75,7 +78,7 @@ export function ExerciseCard({ exercise, index, onChange, onRemove, exerciseName
 
       <Slider label="Pain during" value={exercise.pain} onValueChange={(v) => update('pain', v)} color={colors.red} min={0} />
 
-      <Text style={styles.doLabel}>DOABILITY</Text>
+      <Text style={styles.doLabel}>Doability</Text>
       <View style={styles.doRow}>
         {DOABILITY.map(d => (
           <PillButton
@@ -97,30 +100,44 @@ export function ExerciseCard({ exercise, index, onChange, onRemove, exerciseName
       />
     </Card>
   );
-}
+});
 
 const styles = StyleSheet.create({
+  cardOverride: {
+    backgroundColor: colors.greenLight,
+  },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 8,
   },
-  exerciseNum: {
-    fontFamily: 'DMSans_700Bold',
-    fontSize: 12,
-    color: colors.green,
+  numBadge: {
+    width: 30,
+    height: 30,
+    borderRadius: 10,
+    backgroundColor: colors.green,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  remove: {
-    fontSize: 16,
-    color: colors.red,
-    padding: 4,
+  exerciseNum: {
+    fontFamily: fonts.heading,
+    fontSize: 15,
+    color: colors.white,
+    letterSpacing: -0.5,
+  },
+  removeBtn: {
+    padding: 12,
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
   },
   nameInput: {
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
     paddingVertical: 8,
-    fontFamily: 'DMSans_500Medium',
+    fontFamily: fonts.bodyMedium,
     fontSize: 14,
     color: colors.text,
     marginBottom: 10,
@@ -134,9 +151,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   numLabel: {
-    fontFamily: 'DMSans_500Medium',
-    fontSize: 10,
-    color: colors.textLight,
+    fontFamily: fonts.bodyMedium,
+    fontSize: 12,
+    color: colors.textMid,
     marginBottom: 4,
   },
   numInput: {
@@ -144,18 +161,16 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: 6,
     padding: 8,
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 13,
+    fontFamily: fonts.body,
+    fontSize: 14,
     color: colors.text,
     textAlign: 'center',
   },
   doLabel: {
-    fontFamily: 'DMSans_700Bold',
-    fontSize: 9,
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
-    color: colors.textLight,
-    marginTop: 4,
+    fontFamily: fonts.bodyMedium,
+    fontSize: 13,
+    color: colors.textMid,
+    marginTop: 6,
     marginBottom: 6,
   },
   doRow: {
@@ -168,8 +183,8 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: 8,
     padding: 10,
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 12,
+    fontFamily: fonts.body,
+    fontSize: 14,
     color: colors.text,
   },
 });
